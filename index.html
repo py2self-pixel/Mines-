@@ -2326,9 +2326,9 @@ rfCheck();
 (function(){
  function payload(){
   const T=todayKey,must={};Object.keys(reflect||{}).forEach(k=>{const m=rfTxt(reflect[k].must);if(m)must[k]=m});
-  const ts=(todos||[]).filter(t=>t.date&&t.date>=addD(T,-1)).map(t=>({title:t.title,date:t.date,time:t.time||'',status:t.status||'todo'}));
+  const ts=(todos||[]).filter(t=>t.date&&t.date>=addD(T,-1)).map(t=>({id:t.id,title:t.title,date:t.date,time:t.time||'',status:t.status||'todo'}));
   let tm=null;const L=Object.values(timers||{});const t=L.find(x=>x.startedAt&&!x.ended)||L.find(x=>!x.ended)||L[0];
-  if(t){let ti='จับเวลา';try{ti=(itemOf(t)||{}).title||ti}catch(e){}const el=tElapsed(t),dn=t.mode==='down'||t.mode==='pomo',run=!!t.startedAt;tm={title:ti,running:run&&!t.ended,ended:!!t.ended,down:dn,when:Math.round((dn?Date.now()+(t.durMs-el):Date.now()-el)/1000)*1000,label:run?'':tLabel(t)}}
+  if(t){let ti='จับเวลา';try{ti=(itemOf(t)||{}).title||ti}catch(e){}const el=tElapsed(t),dn=t.mode==='down'||t.mode==='pomo',run=!!t.startedAt;tm={title:ti,mode:t.mode||'up',running:run&&!t.ended,ended:!!t.ended,down:dn,when:Math.round((dn?Date.now()+(t.durMs-el):Date.now()-el)/1000)*1000,label:run?'':tLabel(t)}}
   return {day:T,streak:calcStreak(),todos:ts,must:must,rfDone:rfHas(reflect[T]),timer:tm}}
  let last='';
  function push(){if(!window.AndroidBridge)return;try{const j=JSON.stringify(payload());if(j!==last){last=j;AndroidBridge.push(j)}}catch(e){}}
@@ -2338,6 +2338,7 @@ rfCheck();
   else if(a==='tpause'||a==='tstop'){const L=Object.values(timers||{}),t=L.find(x=>x.startedAt&&!x.ended)||L.find(x=>!x.ended)||L[0];if(t){if(a==='tpause')toggleTimer(t.key);else stopTimer(t.key)}}
   else if(a==='timer'){showPage('timers');openTimer('free','f'+Date.now().toString(36))}
   else showPage('home')}catch(e){}};
- if(window.AndroidBridge){setInterval(push,1000);setTimeout(push,800)}
+ window.__nativePend=function(){try{const L=JSON.parse(AndroidBridge.pending()||'[]');let ch=false;L.forEach(p=>{const t=todos.find(x=>x.id===p.id);if(t&&t.status!==p.status){t.status=p.status;ch=true}});if(ch)saveTodos()}catch(e){}};
+ if(window.AndroidBridge){__nativePend();document.addEventListener('visibilitychange',()=>{if(!document.hidden)__nativePend()});setInterval(push,1000);setTimeout(push,800)}
 })();
 </script></body></html>
